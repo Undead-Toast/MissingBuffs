@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Missing Buffs
+## Notes: Bar of buff icons that alert you when one of your own buffs is missing.
+## Version: 0.1
+## SavedVariables: MissingBuffsDB
+## SavedVariablesPerCharacter: MissingBuffsCharDB
+
+libs\LibCustomGlow-1.0\LibStub\LibStub.lua
+libs\LibCustomGlow-1.0\LibCustomGlow-1.0.xml
+
+WeaponEnchantSpells.lua
+main.lua

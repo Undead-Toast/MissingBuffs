@@ -1,0 +1,10 @@
+# Release packages and build output
+*.zip
+build/
+dist/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
