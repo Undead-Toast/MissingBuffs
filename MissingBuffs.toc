@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Missing Buffs
 ## Notes: Bar of buff icons that alert you when one of your own buffs is missing.
-## Version: 0.1
+## Version: 0.1.0-alpha
 ## SavedVariables: MissingBuffsDB
 ## SavedVariablesPerCharacter: MissingBuffsCharDB
 
