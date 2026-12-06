@@ -14,6 +14,8 @@ icon up (with an optional sound and message) when that buff is missing.
   collapse mode that packs the visible icons to the left, center or right.
 - Looks: three border styles (Flat, Action bar, Cooldown Manager) and visual alerts named after the built-in
   Cooldown Manager's: Marching Ants and Flash, each in default, cyan, red, green and blue, or none.
+- **Combat Only**: while configuring, right-click an icon and press "Combat Only" to show it only in combat
+  (a crossed-swords badge marks these icons in the config).
 - Sound and text alerts, each with its own switch.
 - Settings are saved per character, and old data is upgraded automatically (see `SETTINGS_VERSION`).
 
@@ -30,6 +32,20 @@ remove it, drag the handle above the bar to move it, drag the corner grip to res
 
 Other commands: `/mb add <buff>`, `/mb remove <name>`, `/mb list`, `/mb size <16-128>`, `/mb sound`,
 `/mb text`, and `/mb debug` (prints what the addon sees; useful in bug reports).
+
+## Combat limits
+
+On this client, your own buffs are hidden from addons during combat, so the addon can't read them then.
+Instead, in combat it uses what it can still see:
+
+- Casting a tracked spell marks that buff active and restarts a timer (the duration is learned from the
+  last time the buff was seen out of combat).
+- When that timer runs out, the icon lights up.
+- A buff that is cancelled, dispelled or applied by someone else mid-fight isn't noticed until combat ends,
+  when everything is re-read.
+
+`/mb log` (after a fight) shows what the addon saw and did in combat; `/mb debug` reports the current state.
+Both open a window you can copy from.
 
 ## Files
 
