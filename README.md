@@ -68,6 +68,10 @@ that adds weapon enchants, rebuild it:
    permanent gear enchants.
 3. Write the spell IDs into `ns.weaponEnchantSpells` and their lower-case names into `ns.weaponEnchantNames`.
 
+## License
+
+MIT, see `LICENSE`. The bundled library in `libs/LibCustomGlow-1.0` has its own MIT license in its folder.
+
 ## Credits
 
 The marching-ants glow comes from LibCustomGlow (MIT license, copyright Benjamin Staneck, included in
