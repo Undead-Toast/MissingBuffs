@@ -73,20 +73,8 @@ Both open a window you can copy from.
 | --- | --- |
 | `MissingBuffs.toc` | Addon manifest: load order and saved variables |
 | `main.lua` | The addon |
-| `WeaponEnchantSpells.lua` | Generated list of weapon-enchant spells (see below) |
+| `WeaponEnchantSpells.lua` | Generated list of weapon-enchant spells |
 | `libs/LibCustomGlow-1.0` | Bundled library (MIT) that draws the game's own marching-ants glow |
-
-## Regenerating `WeaponEnchantSpells.lua`
-
-The list of weapon-enchant spells comes from the game's data tables, not from guesswork. After a client patch
-that adds weapon enchants, rebuild it:
-
-1. From wago.tools, download these tables as CSV for the new build: `SpellEffect`, `SpellItemEnchantment`,
-   `SpellName` (`https://wago.tools/db2/<Table>/csv?build=<build>`).
-2. Keep every spell whose effect type is `54` (enchant item temporarily) or `360` (the poison-style weapon
-   enchant) **and** whose enchantment, via `EffectMiscValue_0`, has a duration greater than 0. That drops the
-   permanent gear enchants.
-3. Write the spell IDs into `ns.weaponEnchantSpells` and their lower-case names into `ns.weaponEnchantNames`.
 
 ## License
 
