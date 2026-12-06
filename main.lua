@@ -37,7 +37,7 @@ local MIGRATIONS = {
   end,
 }
 
-local DEFAULTS = { buffs = {}, icons = {}, ids = {}, weaponBuffs = {}, size = 40, locked = true, sound = true, text = true, point = { "CENTER", "UIParent", "CENTER", 0, -150 }, vertical = false, rows = 1, spacing = 1, style = "actionbar", highlight = "ants_red", count = 4, showActive = false, collapse = false, collapseAlign = "LEFT", pinned = {}, combatOnly = {}, durations = {}, panelPoint = { "CENTER", "UIParent", "CENTER", 0, 100 } }
+local DEFAULTS = { buffs = {}, icons = {}, ids = {}, weaponBuffs = {}, size = 40, locked = true, sound = true, text = true, point = { "CENTER", "UIParent", "CENTER", 0, -150 }, vertical = false, rows = 1, spacing = 1, style = "actionbar", highlight = "ants_red", count = 4, showActive = false, collapse = false, collapseAlign = "LEFT", pinned = {}, combatOnly = {}, durations = {}, minimap = { angle = 215, hidden = false }, panelPoint = { "CENTER", "UIParent", "CENTER", 0, 100 } }
 -- px between icons (the setting is DB.spacing). Negative values pull icons together, to cancel out the
 -- transparent padding some border textures have around their visible edge.
 local MIN_SPACING, MAX_SPACING = -12, 16
@@ -286,7 +286,7 @@ hint:SetPoint("CENTER")
 hint:SetText("Drag here to move the bar")
 handle:Hide()
 
-local Layout, Update, AddBuff, ShowLogWindow  -- defined below
+local Layout, Update, AddBuff, ShowLogWindow, UpdateMinimapButton  -- defined below
 
 -- Config window, shown while config is open (/mb config). Settings live here; Done closes it.
 local panel = CreateFrame("Frame", "MissingBuffsConfigPanel", UIParent, "BackdropTemplate")
@@ -1149,6 +1149,7 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
     ready = true
     Layout()
     AnchorTopLeftFn()
+    UpdateMinimapButton()
     -- Safety net: an enchant expiring doesn't always raise an event, so while any weapon entry is on the
     -- bar, re-check once a second. Costs nothing when none is tracked.
     -- (Auras are only re-scanned from game events, never from this timer: reads started from a timer are
@@ -1205,6 +1206,72 @@ function ShowLogWindow(text)
   logWindow:Show()
   logWindow.edit:SetFocus()
   logWindow.edit:HighlightText()
+end
+
+---------------------------------------------------------------- minimap button
+-- A round button on the minimap's edge. Left-click toggles the config (same as /mb config); drag it to move
+-- it around the minimap. /mb minimap hides or shows it. Position and visibility are saved per character.
+local minimapBtn
+
+local function PlaceMinimapButton()
+  local angle = math.rad(DB.minimap.angle)
+  local radius = Minimap:GetWidth() / 2 + 5  -- assumes the usual round minimap
+  minimapBtn:ClearAllPoints()
+  minimapBtn:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+end
+
+local function DragMinimapButton()
+  local cx, cy = Minimap:GetCenter()
+  local px, py = GetCursorPosition()
+  local scale = Minimap:GetEffectiveScale()
+  DB.minimap.angle = math.deg(math.atan2(py / scale - cy, px / scale - cx)) % 360
+  PlaceMinimapButton()
+end
+
+local function CreateMinimapButton()
+  local b = CreateFrame("Button", "MissingBuffsMinimapButton", Minimap)
+  b:SetSize(31, 31)
+  b:SetFrameStrata("MEDIUM")
+  b:SetFrameLevel(8)
+  b:RegisterForClicks("LeftButtonUp")
+  b:RegisterForDrag("LeftButton")
+  local bgTex = b:CreateTexture(nil, "BACKGROUND")
+  bgTex:SetSize(24, 24)
+  bgTex:SetPoint("TOPLEFT", 4, -4)
+  bgTex:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+  local icon = b:CreateTexture(nil, "ARTWORK")
+  icon:SetSize(19, 19)
+  icon:SetPoint("TOPLEFT", 6, -6)
+  icon:SetTexture("Interface\\Icons\\Spell_Nature_Regeneration")
+  icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  local border = b:CreateTexture(nil, "OVERLAY")
+  border:SetSize(53, 53)
+  border:SetPoint("TOPLEFT")
+  border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+  b:SetScript("OnClick", function() SlashCmdList.MISSINGBUFFS("config") end)
+  b:SetScript("OnDragStart", function(self) self:SetScript("OnUpdate", DragMinimapButton) end)
+  b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+  b:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:SetText("Missing Buffs", 1, 1, 1)
+    GameTooltip:AddLine("Click: open or close the config", 0.8, 0.8, 0.8)
+    GameTooltip:AddLine("Drag: move this button", 0.8, 0.8, 0.8)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  return b
+end
+
+-- Create (once), place and show or hide the button according to the saved settings.
+function UpdateMinimapButton()
+  if DB.minimap.hidden then
+    if minimapBtn then minimapBtn:Hide() end
+    return
+  end
+  minimapBtn = minimapBtn or CreateMinimapButton()
+  PlaceMinimapButton()
+  minimapBtn:Show()
 end
 
 ---------------------------------------------------------------- slash commands
@@ -1267,8 +1334,12 @@ SlashCmdList.MISSINGBUFFS = function(input)
     wipe(combatLog)
     ShowLogWindow(text)
   elseif cmd == "text" then db.text = not db.text; msg("Text alerts " .. (db.text and "on" or "off"))
+  elseif cmd == "minimap" then
+    db.minimap.hidden = not db.minimap.hidden
+    UpdateMinimapButton()
+    msg("Minimap button " .. (db.minimap.hidden and "hidden" or "shown"))
   else
-    msg("/mb config (toggle edit mode)  |  add <buff name>  |  remove <name>  |  list  |  size <16-128>  |  sound  |  text  |  debug  |  log")
+    msg("/mb config (toggle edit mode)  |  add <buff name>  |  remove <name>  |  list  |  size <16-128>  |  sound  |  text  |  minimap  |  debug  |  log")
     msg("Names must match the buff exactly (e.g. 'Power Word: Fortitude'). Case doesn't matter.")
   end
   Layout()

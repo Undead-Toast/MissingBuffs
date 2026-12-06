@@ -16,6 +16,8 @@ icon up (with an optional sound and message) when that buff is missing.
   Cooldown Manager's: Marching Ants and Flash, each in default, cyan, red, green and blue, or none.
 - **Combat Only**: while configuring, right-click an icon and press "Combat Only" to show it only in combat
   (a crossed-swords badge marks these icons in the config).
+- **Minimap button**: click it to open or close the config, drag it around the minimap. `/mb minimap`
+  hides or shows it.
 - Sound and text alerts, each with its own switch.
 - Settings are saved per character, and old data is upgraded automatically (see `SETTINGS_VERSION`).
 
