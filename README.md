@@ -32,8 +32,26 @@ exactly `MissingBuffs` and contain `MissingBuffs.toc`. If the game lists it as o
 `/mb config` opens the settings window and edit mode. Drag spells or items onto the bar, drag an icon off to
 remove it, drag the handle above the bar to move it, drag the corner grip to resize.
 
-Other commands: `/mb add <buff>`, `/mb remove <name>`, `/mb list`, `/mb size <16-128>`, `/mb sound`,
-`/mb text`, and `/mb debug` (prints what the addon sees; useful in bug reports).
+You can also click the minimap button to open and close the config.
+
+### Commands
+
+`/mb` and `/missingbuffs` are the same. `/mb` on its own prints this list in game.
+
+| Command | What it does |
+| --- | --- |
+| `/mb config` | Open or close the settings window and edit mode |
+| `/mb unlock` / `/mb lock` | Open or close edit mode explicitly |
+| `/mb add <buff name>` | Track a buff by name (names must match exactly; case doesn't matter) |
+| `/mb remove <name>` | Stop tracking a buff |
+| `/mb list` | List the tracked buffs |
+| `/mb size <16-128>` | Set the icon size |
+| `/mb sound` | Turn the sound alert on or off |
+| `/mb text` | Turn the text alert on or off |
+| `/mb minimap` | Hide or show the minimap button |
+| `/mb welcome` | Turn the login message on or off |
+| `/mb debug` | Open a window showing what the addon sees right now (useful in bug reports) |
+| `/mb log` | After a fight, open a window with what the addon saw and did in combat |
 
 ## Combat limits
 

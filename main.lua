@@ -37,7 +37,7 @@ local MIGRATIONS = {
   end,
 }
 
-local DEFAULTS = { buffs = {}, icons = {}, ids = {}, weaponBuffs = {}, size = 40, locked = true, sound = true, text = true, point = { "CENTER", "UIParent", "CENTER", 0, -150 }, vertical = false, rows = 1, spacing = 1, style = "actionbar", highlight = "ants_red", count = 4, showActive = false, collapse = false, collapseAlign = "LEFT", pinned = {}, combatOnly = {}, durations = {}, minimap = { angle = 215, hidden = false }, panelPoint = { "CENTER", "UIParent", "CENTER", 0, 100 } }
+local DEFAULTS = { buffs = {}, icons = {}, ids = {}, weaponBuffs = {}, size = 40, locked = true, sound = true, text = true, point = { "CENTER", "UIParent", "CENTER", 0, -150 }, vertical = false, rows = 1, spacing = 1, style = "actionbar", highlight = "ants_red", count = 4, showActive = false, collapse = false, collapseAlign = "LEFT", pinned = {}, combatOnly = {}, durations = {}, minimap = { angle = 215, hidden = false }, welcome = true, panelPoint = { "CENTER", "UIParent", "CENTER", 0, 100 } }
 -- px between icons (the setting is DB.spacing). Negative values pull icons together, to cancel out the
 -- transparent padding some border textures have around their visible edge.
 local MIN_SPACING, MAX_SPACING = -12, 16
@@ -1130,6 +1130,7 @@ local function CheckExpiries()
   end
 end
 
+local welcomed = false  -- the login message has been shown
 ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
   if event == "PLAYER_REGEN_DISABLED" then
     inCombat = true
@@ -1159,6 +1160,14 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
       if next(DB.weaponBuffs) then Update(true) end  -- weapon entries only: no aura scan needed
     end)
   elseif event == "PLAYER_ENTERING_WORLD" then
+    if not welcomed then  -- once per login, not on every loading screen
+      welcomed = true
+      if DB.welcome then
+        local getMeta = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
+        local version = getMeta and getMeta(ADDON, "Version") or "?"
+        msg("v" .. version .. " loaded. Type |cffffd100/mb config|r or click the minimap button to open the settings; |cffffd100/mb|r lists all commands; |cffffd100/mb welcome|r hides this message.")
+      end
+    end
     wasMissing = {}  -- don't alert on login/zoning, only on a real drop
     Update()
   elseif event ~= "ADDON_LOADED" then  -- (ADDON_LOADED also fires for every other addon; ignore those)
@@ -1334,12 +1343,13 @@ SlashCmdList.MISSINGBUFFS = function(input)
     wipe(combatLog)
     ShowLogWindow(text)
   elseif cmd == "text" then db.text = not db.text; msg("Text alerts " .. (db.text and "on" or "off"))
+  elseif cmd == "welcome" then db.welcome = not db.welcome; msg("Login message " .. (db.welcome and "on" or "off"))
   elseif cmd == "minimap" then
     db.minimap.hidden = not db.minimap.hidden
     UpdateMinimapButton()
     msg("Minimap button " .. (db.minimap.hidden and "hidden" or "shown"))
   else
-    msg("/mb config (toggle edit mode)  |  add <buff name>  |  remove <name>  |  list  |  size <16-128>  |  sound  |  text  |  minimap  |  debug  |  log")
+    msg("/mb config (toggle edit mode)  |  add <buff name>  |  remove <name>  |  list  |  size <16-128>  |  sound  |  text  |  minimap  |  welcome  |  debug  |  log")
     msg("Names must match the buff exactly (e.g. 'Power Word: Fortitude'). Case doesn't matter.")
   end
   Layout()
